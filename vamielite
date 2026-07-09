@@ -1,4 +1,4 @@
---[[ Vami Elite - WITH CHAMS REFRESH ]]
+--[[ Vami Elite - WITHOUT ITEMS ESP ]]
 -- Credits: Кальян33 ; Фикус Восстание
 
 local Players = game:GetService("Players")
@@ -21,11 +21,15 @@ local state = {
     fov = false,
     fullbright = false,
     nofog = false,
+    zoom = false,
     uiVisible = true,
     minimized = false
 }
 
 local uiToggleKey = Enum.KeyCode.RightShift
+local zoomKey = Enum.KeyCode.Z
+local zoomFOV = 30
+local originalFOV = Camera.FieldOfView
 
 -- FOV Circle
 local fovCircle = Drawing.new("Circle")
@@ -42,6 +46,17 @@ RunService.RenderStepped:Connect(function()
         fovCircle.Position = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
     end
 end)
+
+-- ZOOM FUNCTION
+local function ToggleZoom()
+    state.zoom = not state.zoom
+    if state.zoom then
+        originalFOV = Camera.FieldOfView
+        Camera.FieldOfView = zoomFOV
+    else
+        Camera.FieldOfView = originalFOV
+    end
+end
 
 -- FULLBRIGHT
 local Light = Lighting
@@ -109,7 +124,6 @@ local function ApplyChams(plr)
     if plr == LocalPlayer then return end
     if not plr.Character then return end
     
-    -- Remove old chams first
     local old = plr.Character:FindFirstChild(chamsTag)
     if old then old:Destroy() end
     
@@ -142,11 +156,11 @@ local function RemoveChams()
     end
 end
 
--- CHAMS REFRESH LOOP - Runs every 2 seconds
+-- CHAMS REFRESH LOOP
 local chamsRefreshConnection
 local function StartChamsRefresh()
     if chamsRefreshConnection then
-        chamsRefreshConnection:Disconnect()
+        task.cancel(chamsRefreshConnection)
         chamsRefreshConnection = nil
     end
     
@@ -160,7 +174,6 @@ local function StartChamsRefresh()
     end
 end
 
--- Player added handler
 Players.PlayerAdded:Connect(function(plr)
     chamsCons[plr] = plr.CharacterAdded:Connect(function()
         task.wait(0.1)
@@ -170,7 +183,6 @@ Players.PlayerAdded:Connect(function(plr)
     end)
 end)
 
--- Player removed handler - clean up chams
 Players.PlayerRemoving:Connect(function(plr)
     if plr.Character then
         local h = plr.Character:FindFirstChild(chamsTag)
@@ -187,8 +199,8 @@ screenGui.ResetOnSpawn = false
 -- Main Frame
 local frame = Instance.new("Frame")
 frame.Parent = screenGui
-frame.Size = UDim2.new(0, 380, 0, 500)
-frame.Position = UDim2.new(0.5, -190, 0.5, -250)
+frame.Size = UDim2.new(0, 380, 0, 520)
+frame.Position = UDim2.new(0.5, -190, 0.5, -260)
 frame.BackgroundColor3 = Color3.fromRGB(8, 8, 28)
 frame.BackgroundTransparency = 0.1
 frame.Active = true
@@ -222,7 +234,6 @@ local glowCorner = Instance.new("UICorner")
 glowCorner.Parent = glowBorder
 glowCorner.CornerRadius = UDim.new(0, 16)
 
--- Pulse animation for border
 task.spawn(function()
     while true do
         TweenService:Create(glowBorder, TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
@@ -331,7 +342,6 @@ for i, name in ipairs(tabs) do
     end)
 end
 
--- Set initial tab
 TweenService:Create(tabButtons["ESP"], TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
     BackgroundColor3 = Color3.fromRGB(0, 150, 255),
     TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -521,6 +531,85 @@ local fogBtn = CreateCoolToggle(miscFrame, UDim2.new(0.05, 0, 0.15, 0), "No Fog"
     ToggleNoFog(state.nofog)
 end)
 
+-- ZOOM TOGGLE
+local zoomBtn = CreateCoolToggle(miscFrame, UDim2.new(0.05, 0, 0.28, 0), "Zoom", function()
+    ToggleZoom()
+end)
+
+-- Zoom FOV Label
+local zoomFOVLabel = Instance.new("TextLabel")
+zoomFOVLabel.Parent = miscFrame
+zoomFOVLabel.Size = UDim2.new(0.9, 0, 0, 20)
+zoomFOVLabel.Position = UDim2.new(0.05, 0, 0.42, 0)
+zoomFOVLabel.Text = "Zoom FOV: 30"
+zoomFOVLabel.TextColor3 = Color3.fromRGB(200, 200, 230)
+zoomFOVLabel.BackgroundTransparency = 1
+zoomFOVLabel.Font = Enum.Font.Gotham
+zoomFOVLabel.TextSize = 13
+zoomFOVLabel.ZIndex = 5
+
+-- Zoom FOV Slider
+local zoomFOVBox = Instance.new("TextBox")
+zoomFOVBox.Parent = miscFrame
+zoomFOVBox.Size = UDim2.new(0.9, 0, 0, 28)
+zoomFOVBox.Position = UDim2.new(0.05, 0, 0.48, 0)
+zoomFOVBox.Text = "30"
+zoomFOVBox.BackgroundColor3 = Color3.fromRGB(25, 25, 55)
+zoomFOVBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+zoomFOVBox.Font = Enum.Font.Gotham
+zoomFOVBox.TextSize = 14
+zoomFOVBox.ZIndex = 5
+
+local zoomBoxCorner = Instance.new("UICorner")
+zoomBoxCorner.Parent = zoomFOVBox
+zoomBoxCorner.CornerRadius = UDim.new(0, 8)
+
+zoomFOVBox.FocusLost:Connect(function()
+    local val = tonumber(zoomFOVBox.Text)
+    if val and val > 0 then
+        zoomFOV = val
+        zoomFOVLabel.Text = "Zoom FOV: " .. val
+    end
+end)
+
+-- Zoom Bind Label
+local zoomBindLabel = Instance.new("TextLabel")
+zoomBindLabel.Parent = miscFrame
+zoomBindLabel.Size = UDim2.new(0.9, 0, 0, 20)
+zoomBindLabel.Position = UDim2.new(0.05, 0, 0.58, 0)
+zoomBindLabel.Text = "Zoom Key: Z"
+zoomBindLabel.TextColor3 = Color3.fromRGB(200, 200, 230)
+zoomBindLabel.BackgroundTransparency = 1
+zoomBindLabel.Font = Enum.Font.Gotham
+zoomBindLabel.TextSize = 13
+zoomBindLabel.ZIndex = 5
+
+-- Zoom Bind Change Button
+local zoomBindBtn = Instance.new("TextButton")
+zoomBindBtn.Parent = miscFrame
+zoomBindBtn.Size = UDim2.new(0.9, 0, 0, 28)
+zoomBindBtn.Position = UDim2.new(0.05, 0, 0.64, 0)
+zoomBindBtn.Text = "Change Zoom Key"
+zoomBindBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 55)
+zoomBindBtn.TextColor3 = Color3.fromRGB(210, 210, 240)
+zoomBindBtn.Font = Enum.Font.GothamSemibold
+zoomBindBtn.TextSize = 13
+zoomBindBtn.ZIndex = 5
+
+local zoomBindCorner = Instance.new("UICorner")
+zoomBindCorner.Parent = zoomBindBtn
+zoomBindCorner.CornerRadius = UDim.new(0, 8)
+
+zoomBindBtn.MouseButton1Click:Connect(function()
+    zoomBindBtn.Text = "Press any key..."
+    local input = UserInput.InputBegan:Wait()
+    if input.UserInputType == Enum.UserInputType.Keyboard then
+        zoomKey = input.KeyCode
+        zoomBindLabel.Text = "Zoom Key: " .. string.sub(tostring(zoomKey), 12)
+        zoomBindBtn.Text = "Change Zoom Key"
+    end
+end)
+
 -- SETTINGS TAB
 local settingsFrame = tabFrames["Settings"]
 
@@ -571,10 +660,9 @@ uiStatus.Font = Enum.Font.GothamBold
 uiStatus.TextSize = 15
 uiStatus.ZIndex = 5
 
--- CREDITS TAB - WITH STARS
+-- CREDITS TAB
 local creditFrame = tabFrames["Credits"]
 
--- Twinkling Stars Background
 for i = 1, 30 do
     local star = Instance.new("Frame")
     star.Parent = creditFrame
@@ -605,7 +693,6 @@ for i = 1, 30 do
     end)
 end
 
--- Glowing Image Container
 local imageContainer = Instance.new("Frame")
 imageContainer.Parent = creditFrame
 imageContainer.Size = UDim2.new(0.5, 0, 0.35, 0)
@@ -640,7 +727,6 @@ img.Image = "rbxassetid://18896755157"
 img.ScaleType = Enum.ScaleType.Fit
 img.ZIndex = 3
 
--- Decorative Lines
 local function createLine(y, color)
     local line = Instance.new("Frame")
     line.Parent = creditFrame
@@ -656,7 +742,6 @@ createLine(0.40, Color3.fromRGB(0, 200, 255))
 createLine(0.55, Color3.fromRGB(150, 50, 255))
 createLine(0.70, Color3.fromRGB(0, 200, 255))
 
--- Credit 1 - Gold
 local c1 = Instance.new("TextLabel")
 c1.Parent = creditFrame
 c1.Size = UDim2.new(1, 0, 0, 40)
@@ -670,7 +755,6 @@ c1.ZIndex = 3
 c1.TextStrokeTransparency = 0
 c1.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
 
--- Credit 2 - Cyan
 local c2 = Instance.new("TextLabel")
 c2.Parent = creditFrame
 c2.Size = UDim2.new(1, 0, 0, 40)
@@ -684,7 +768,6 @@ c2.ZIndex = 3
 c2.TextStrokeTransparency = 0
 c2.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
 
--- Subtitle
 local subtitle = Instance.new("TextLabel")
 subtitle.Parent = creditFrame
 subtitle.Size = UDim2.new(1, 0, 0, 25)
@@ -739,8 +822,8 @@ minBtn.MouseButton1Click:Connect(function()
         minBtn.Text = "+"
     else
         TweenService:Create(frame, TweenInfo.new(0.4, Enum.EasingStyle.Quad), {
-            Size = UDim2.new(0, 380, 0, 500),
-            Position = UDim2.new(0.5, -190, 0.5, -250)
+            Size = UDim2.new(0, 380, 0, 520),
+            Position = UDim2.new(0.5, -190, 0.5, -260)
         }):Play()
         for _, v in pairs(tabFrames) do v.Visible = false end
         tabFrames[currentTab].Visible = true
@@ -749,9 +832,11 @@ minBtn.MouseButton1Click:Connect(function()
     end
 end)
 
--- UI TOGGLE KEYBIND
+-- ZOOM KEYBIND
 UserInput.InputBegan:Connect(function(input, processed)
     if processed then return end
+    
+    -- UI Toggle
     if input.KeyCode == uiToggleKey and input.UserInputType == Enum.UserInputType.Keyboard then
         state.uiVisible = not state.uiVisible
         if state.uiVisible then
@@ -771,16 +856,24 @@ UserInput.InputBegan:Connect(function(input, processed)
             uiStatus.TextColor3 = Color3.fromRGB(255, 50, 50)
         end
     end
+    
+    -- Zoom Toggle
+    if input.KeyCode == zoomKey and input.UserInputType == Enum.UserInputType.Keyboard then
+        ToggleZoom()
+        if zoomBtn then
+            zoomBtn.Text = "Zoom: " .. (state.zoom and "ON" or "OFF")
+        end
+    end
 end)
 
 -- Distance color function
 local function GetDistanceColor(distance)
     if distance > 1500 then
-        return Color3.fromRGB(0, 255, 0) -- Green
+        return Color3.fromRGB(0, 255, 0)
     elseif distance >= 600 and distance <= 1500 then
-        return Color3.fromRGB(0, 150, 255) -- Blue
+        return Color3.fromRGB(0, 150, 255)
     else
-        return Color3.fromRGB(255, 0, 0) -- Red
+        return Color3.fromRGB(255, 0, 0)
     end
 end
 
@@ -802,6 +895,7 @@ RunService.RenderStepped:Connect(function()
             local pos, onScreen = Camera:WorldToViewportPoint(root.Position)
             
             if state.esp and onScreen then
+                -- Player Name
                 local name = Instance.new("TextLabel")
                 name.Parent = screenGui
                 name.Size = UDim2.new(0, 200, 0, 20)
@@ -815,11 +909,12 @@ RunService.RenderStepped:Connect(function()
                 name.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
                 table.insert(espObjects, name)
                 
+                -- HP
                 if state.hp and humanoid then
                     local hp = Instance.new("TextLabel")
                     hp.Parent = screenGui
                     hp.Size = UDim2.new(0, 60, 0, 15)
-                    hp.Position = UDim2.new(0, pos.X - 30, 0, pos.Y - 60)
+                    hp.Position = UDim2.new(0, pos.X - 30, 0, pos.Y - 55)
                     hp.Text = math.floor(humanoid.Health) .. " HP"
                     hp.TextColor3 = humanoid.Health > 50 and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 0, 0)
                     hp.BackgroundTransparency = 1
@@ -830,12 +925,13 @@ RunService.RenderStepped:Connect(function()
                     table.insert(espObjects, hp)
                 end
                 
+                -- Distance
                 if state.dist and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
                     local dist = (root.Position - LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
                     local d = Instance.new("TextLabel")
                     d.Parent = screenGui
                     d.Size = UDim2.new(0, 100, 0, 15)
-                    d.Position = UDim2.new(0, pos.X - 50, 0, pos.Y + 10)
+                    d.Position = UDim2.new(0, pos.X - 50, 0, pos.Y - 35)
                     d.Text = math.floor(dist) .. " studs"
                     d.TextColor3 = GetDistanceColor(dist)
                     d.BackgroundTransparency = 1
@@ -868,8 +964,9 @@ RunService.RenderStepped:Connect(function()
     end
 end)
 
-print("✦ VAMI ELITE WITH CHAMS REFRESH LOADED ✦")
-print("Chams refresh every 2 seconds when enabled")
-print("Distance colors: Green=1500+, Blue=600-1500, Red=600-")
+print("✦ VAMI ELITE WITH ZOOM LOADED ✦")
+print("Features: ESP, Chams, HP, Distance, Zoom")
+print("Zoom Key: Z (customizable)")
+print("Zoom FOV: 30 (customizable)")
 print("Press RightShift to toggle UI")
 print("✦ Кальян33 ; Фикус Восстание ✦")
