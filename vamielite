@@ -1,4 +1,4 @@
---[[ Vami Elite - WITHOUT ITEMS ESP ]]
+--[[ Vami Elite - BIGGER CREDITS IMAGE ]]
 -- Credits: Кальян33 ; Фикус Восстание
 
 local Players = game:GetService("Players")
@@ -47,7 +47,7 @@ RunService.RenderStepped:Connect(function()
     end
 end)
 
--- ZOOM FUNCTION
+-- ZOOM
 local function ToggleZoom()
     state.zoom = not state.zoom
     if state.zoom then
@@ -80,8 +80,8 @@ local origFogEnd = Lighting.FogEnd
 local origFogStart = Lighting.FogStart
 local origAtmosphere = Lighting:FindFirstChild("Atmosphere")
 
-local function ToggleNoFog(state)
-    if state then
+local function ToggleNoFog(s)
+    if s then
         origFogEnd = Lighting.FogEnd
         origFogStart = Lighting.FogStart
         origAtmosphere = Lighting:FindFirstChild("Atmosphere")
@@ -123,10 +123,8 @@ local chamsCons = {}
 local function ApplyChams(plr)
     if plr == LocalPlayer then return end
     if not plr.Character then return end
-    
     local old = plr.Character:FindFirstChild(chamsTag)
     if old then old:Destroy() end
-    
     local h = Instance.new("Highlight")
     h.Name = chamsTag
     h.FillColor = Color3.fromRGB(255, 50, 50)
@@ -141,9 +139,7 @@ end
 local function ApplyChamsToAll()
     if not state.chams then return end
     for _, v in pairs(Players:GetPlayers()) do
-        if v ~= LocalPlayer then
-            ApplyChams(v)
-        end
+        if v ~= LocalPlayer then ApplyChams(v) end
     end
 end
 
@@ -156,14 +152,12 @@ local function RemoveChams()
     end
 end
 
--- CHAMS REFRESH LOOP
 local chamsRefreshConnection
 local function StartChamsRefresh()
     if chamsRefreshConnection then
         task.cancel(chamsRefreshConnection)
         chamsRefreshConnection = nil
     end
-    
     if state.chams then
         chamsRefreshConnection = task.spawn(function()
             while state.chams do
@@ -177,9 +171,7 @@ end
 Players.PlayerAdded:Connect(function(plr)
     chamsCons[plr] = plr.CharacterAdded:Connect(function()
         task.wait(0.1)
-        if state.chams then 
-            ApplyChams(plr)
-        end
+        if state.chams then ApplyChams(plr) end
     end)
 end)
 
@@ -190,37 +182,43 @@ Players.PlayerRemoving:Connect(function(plr)
     end
 end)
 
--- CREATE GUI
+-- CREATE ULTRA COOL GUI
 local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "VamiGUI"
+screenGui.Name = "VamiElite"
 screenGui.Parent = CoreGui
 screenGui.ResetOnSpawn = false
 
--- Main Frame
+-- MAIN FRAME
 local frame = Instance.new("Frame")
 frame.Parent = screenGui
-frame.Size = UDim2.new(0, 380, 0, 520)
-frame.Position = UDim2.new(0.5, -190, 0.5, -260)
-frame.BackgroundColor3 = Color3.fromRGB(8, 8, 28)
-frame.BackgroundTransparency = 0.1
+frame.Size = UDim2.new(0, 400, 0, 540)
+frame.Position = UDim2.new(0.5, -200, 0.5, -270)
+frame.BackgroundColor3 = Color3.fromRGB(10, 8, 25)
+frame.BackgroundTransparency = 0.15
 frame.Active = true
 frame.Draggable = true
 frame.ClipsDescendants = true
 
 local frameCorner = Instance.new("UICorner")
 frameCorner.Parent = frame
-frameCorner.CornerRadius = UDim.new(0, 16)
+frameCorner.CornerRadius = UDim.new(0, 20)
 
--- Animated Gradient Background
-local bgGradient = Instance.new("UIGradient")
-bgGradient.Parent = frame
-bgGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 5, 60)),
-    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(8, 8, 40)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 5, 60))
+-- GLASS BLUR
+local glassBlur = Instance.new("BlurEffect")
+glassBlur.Parent = frame
+glassBlur.Size = 8
+
+-- ANIMATED GRADIENT
+local bgGrad = Instance.new("UIGradient")
+bgGrad.Parent = frame
+bgGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 10, 70)),
+    ColorSequenceKeypoint.new(0.33, Color3.fromRGB(10, 10, 50)),
+    ColorSequenceKeypoint.new(0.66, Color3.fromRGB(20, 5, 60)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(30, 10, 70))
 })
 
--- Glowing Border
+-- RAINBOW BORDER
 local glowBorder = Instance.new("Frame")
 glowBorder.Parent = frame
 glowBorder.Size = UDim2.new(1, 0, 1, 0)
@@ -232,42 +230,65 @@ glowBorder.ZIndex = 1
 
 local glowCorner = Instance.new("UICorner")
 glowCorner.Parent = glowBorder
-glowCorner.CornerRadius = UDim.new(0, 16)
+glowCorner.CornerRadius = UDim.new(0, 20)
 
+local borderColors = {
+    Color3.fromRGB(255, 0, 0),
+    Color3.fromRGB(255, 165, 0),
+    Color3.fromRGB(255, 255, 0),
+    Color3.fromRGB(0, 255, 0),
+    Color3.fromRGB(0, 0, 255),
+    Color3.fromRGB(75, 0, 130),
+    Color3.fromRGB(238, 130, 238)
+}
+local borderIndex = 1
 task.spawn(function()
     while true do
-        TweenService:Create(glowBorder, TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
-            BorderColor3 = Color3.fromRGB(0, 200, 255)
+        TweenService:Create(glowBorder, TweenInfo.new(1, Enum.EasingStyle.Linear), {
+            BorderColor3 = borderColors[borderIndex]
         }):Play()
-        task.wait(2)
-        TweenService:Create(glowBorder, TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
-            BorderColor3 = Color3.fromRGB(150, 50, 255)
-        }):Play()
-        task.wait(2)
+        borderIndex = borderIndex % #borderColors + 1
+        task.wait(1)
     end
 end)
 
--- Title
+-- TITLE
 local title = Instance.new("TextLabel")
 title.Parent = frame
-title.Size = UDim2.new(1, 0, 0, 50)
+title.Size = UDim2.new(1, 0, 0, 55)
 title.Position = UDim2.new(0, 0, 0, 0)
 title.Text = "✦ VAMI ELITE ✦"
 title.TextColor3 = Color3.fromRGB(255, 255, 255)
 title.BackgroundTransparency = 1
 title.Font = Enum.Font.GothamBold
-title.TextSize = 26
+title.TextSize = 28
 title.ZIndex = 5
 
 local titleGrad = Instance.new("UIGradient")
 titleGrad.Parent = title
 titleGrad.Color = ColorSequence.new({
     ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 200, 255)),
-    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(150, 50, 255)),
+    ColorSequenceKeypoint.new(0.3, Color3.fromRGB(150, 50, 255)),
+    ColorSequenceKeypoint.new(0.6, Color3.fromRGB(255, 100, 200)),
     ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 200, 255))
 })
 
--- Tab Buttons
+task.spawn(function()
+    while true do
+        TweenService:Create(title, TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
+            TextSize = 32,
+            TextTransparency = 0
+        }):Play()
+        task.wait(2)
+        TweenService:Create(title, TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
+            TextSize = 24,
+            TextTransparency = 0.1
+        }):Play()
+        task.wait(2)
+    end
+end)
+
+-- TAB BUTTONS
 local tabs = {"ESP", "Aimbot", "Misc", "Settings", "Credits"}
 local tabFrames = {}
 local currentTab = "ESP"
@@ -276,15 +297,15 @@ local tabButtons = {}
 for i, name in ipairs(tabs) do
     local btn = Instance.new("TextButton")
     btn.Parent = frame
-    btn.Size = UDim2.new(0.2, -2, 0, 32)
+    btn.Size = UDim2.new(0.2, -2, 0, 34)
     btn.Position = UDim2.new((i-1)*0.2, 1, 0.1, 0)
     btn.Text = name
-    btn.BackgroundColor3 = Color3.fromRGB(30, 30, 65)
+    btn.BackgroundColor3 = Color3.fromRGB(35, 35, 70)
     btn.TextColor3 = Color3.fromRGB(180, 180, 220)
     btn.Font = Enum.Font.GothamBold
     btn.TextSize = 12
     btn.ZIndex = 5
-    btn.BackgroundTransparency = 0.3
+    btn.BackgroundTransparency = 0.4
     
     local btnCorner = Instance.new("UICorner")
     btnCorner.Parent = btn
@@ -295,8 +316,9 @@ for i, name in ipairs(tabs) do
     btn.MouseEnter:Connect(function()
         if currentTab ~= name then
             TweenService:Create(btn, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
-                BackgroundColor3 = Color3.fromRGB(50, 50, 90),
-                TextColor3 = Color3.fromRGB(255, 255, 255)
+                BackgroundColor3 = Color3.fromRGB(55, 55, 100),
+                TextColor3 = Color3.fromRGB(255, 255, 255),
+                Size = UDim2.new(0.21, -2, 0, 36)
             }):Play()
         end
     end)
@@ -304,25 +326,24 @@ for i, name in ipairs(tabs) do
     btn.MouseLeave:Connect(function()
         if currentTab ~= name then
             TweenService:Create(btn, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
-                BackgroundColor3 = Color3.fromRGB(30, 30, 65),
-                TextColor3 = Color3.fromRGB(180, 180, 220)
+                BackgroundColor3 = Color3.fromRGB(35, 35, 70),
+                TextColor3 = Color3.fromRGB(180, 180, 220),
+                Size = UDim2.new(0.2, -2, 0, 34)
             }):Play()
         end
     end)
     
     local tabFrame = Instance.new("Frame")
     tabFrame.Parent = frame
-    tabFrame.Size = UDim2.new(1, -20, 1, -95)
-    tabFrame.Position = UDim2.new(0, 10, 0.17, 0)
+    tabFrame.Size = UDim2.new(1, -20, 1, -100)
+    tabFrame.Position = UDim2.new(0, 10, 0.18, 0)
     tabFrame.BackgroundTransparency = 1
     tabFrame.Visible = (i == 1)
     tabFrame.ZIndex = 5
     tabFrames[name] = tabFrame
     
     btn.MouseButton1Click:Connect(function()
-        for _, v in pairs(tabFrames) do
-            v.Visible = false
-        end
+        for _, v in pairs(tabFrames) do v.Visible = false end
         tabFrames[name].Visible = true
         currentTab = name
         
@@ -330,31 +351,35 @@ for i, name in ipairs(tabs) do
             if n == name then
                 TweenService:Create(button, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
                     BackgroundColor3 = Color3.fromRGB(0, 150, 255),
-                    TextColor3 = Color3.fromRGB(255, 255, 255)
+                    TextColor3 = Color3.fromRGB(255, 255, 255),
+                    Size = UDim2.new(0.21, -2, 0, 36)
                 }):Play()
             else
                 TweenService:Create(button, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
-                    BackgroundColor3 = Color3.fromRGB(30, 30, 65),
-                    TextColor3 = Color3.fromRGB(180, 180, 220)
+                    BackgroundColor3 = Color3.fromRGB(35, 35, 70),
+                    TextColor3 = Color3.fromRGB(180, 180, 220),
+                    Size = UDim2.new(0.2, -2, 0, 34)
                 }):Play()
             end
         end
     end)
 end
 
+task.wait(0.1)
 TweenService:Create(tabButtons["ESP"], TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
     BackgroundColor3 = Color3.fromRGB(0, 150, 255),
-    TextColor3 = Color3.fromRGB(255, 255, 255)
+    TextColor3 = Color3.fromRGB(255, 255, 255),
+    Size = UDim2.new(0.21, -2, 0, 36)
 }):Play()
 
--- Helper: Create animated toggle buttons
+-- BUTTON CREATOR
 local function CreateCoolToggle(parent, pos, label, callback)
     local btn = Instance.new("TextButton")
     btn.Parent = parent
-    btn.Size = UDim2.new(0.9, 0, 0, 32)
+    btn.Size = UDim2.new(0.9, 0, 0, 34)
     btn.Position = pos
     btn.Text = label .. ": OFF"
-    btn.BackgroundColor3 = Color3.fromRGB(25, 25, 55)
+    btn.BackgroundColor3 = Color3.fromRGB(28, 28, 60)
     btn.TextColor3 = Color3.fromRGB(210, 210, 240)
     btn.Font = Enum.Font.GothamSemibold
     btn.TextSize = 14
@@ -363,21 +388,23 @@ local function CreateCoolToggle(parent, pos, label, callback)
     
     local btnCorner = Instance.new("UICorner")
     btnCorner.Parent = btn
-    btnCorner.CornerRadius = UDim.new(0, 8)
+    btnCorner.CornerRadius = UDim.new(0, 10)
     
     btn.MouseEnter:Connect(function()
         TweenService:Create(btn, TweenInfo.new(0.15, Enum.EasingStyle.Quad), {
-            BackgroundColor3 = Color3.fromRGB(50, 50, 90),
+            BackgroundColor3 = Color3.fromRGB(55, 55, 100),
             TextColor3 = Color3.fromRGB(255, 255, 255),
-            Size = UDim2.new(0.92, 0, 0, 34)
+            Size = UDim2.new(0.92, 0, 0, 36),
+            BackgroundTransparency = 0.1
         }):Play()
     end)
     
     btn.MouseLeave:Connect(function()
         TweenService:Create(btn, TweenInfo.new(0.15, Enum.EasingStyle.Quad), {
-            BackgroundColor3 = Color3.fromRGB(25, 25, 55),
+            BackgroundColor3 = Color3.fromRGB(28, 28, 60),
             TextColor3 = Color3.fromRGB(210, 210, 240),
-            Size = UDim2.new(0.9, 0, 0, 32)
+            Size = UDim2.new(0.9, 0, 0, 34),
+            BackgroundTransparency = 0.3
         }):Play()
     end)
     
@@ -385,13 +412,15 @@ local function CreateCoolToggle(parent, pos, label, callback)
         callback()
         local on = string.find(btn.Text, "ON")
         local newText = label .. ": " .. (on and "OFF" or "ON")
-        TweenService:Create(btn, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
-            TextColor3 = on and Color3.fromRGB(255, 100, 100) or Color3.fromRGB(100, 255, 100)
+        TweenService:Create(btn, TweenInfo.new(0.1, Enum.EasingStyle.Quad), {
+            TextColor3 = on and Color3.fromRGB(255, 50, 50) or Color3.fromRGB(50, 255, 50),
+            Size = UDim2.new(0.95, 0, 0, 38)
         }):Play()
         task.wait(0.1)
         btn.Text = newText
         TweenService:Create(btn, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
-            TextColor3 = Color3.fromRGB(210, 210, 240)
+            TextColor3 = Color3.fromRGB(210, 210, 240),
+            Size = UDim2.new(0.9, 0, 0, 34)
         }):Play()
     end)
     
@@ -400,49 +429,24 @@ end
 
 -- ESP TAB
 local espFrame = tabFrames["ESP"]
-
-local espBtn = CreateCoolToggle(espFrame, UDim2.new(0.05, 0, 0.02, 0), "ESP", function()
-    state.esp = not state.esp
-end)
-
-local chamsBtn = CreateCoolToggle(espFrame, UDim2.new(0.05, 0, 0.15, 0), "Chams", function()
+local espBtn = CreateCoolToggle(espFrame, UDim2.new(0.05, 0, 0.02, 0), "ESP", function() state.esp = not state.esp end)
+local chamsBtn = CreateCoolToggle(espFrame, UDim2.new(0.05, 0, 0.16, 0), "Chams", function()
     state.chams = not state.chams
-    if state.chams then
-        ApplyChamsToAll()
-        StartChamsRefresh()
-    else
-        if chamsRefreshConnection then
-            task.cancel(chamsRefreshConnection)
-            chamsRefreshConnection = nil
-        end
-        RemoveChams()
-    end
+    if state.chams then ApplyChamsToAll(); StartChamsRefresh()
+    else if chamsRefreshConnection then task.cancel(chamsRefreshConnection); chamsRefreshConnection = nil end; RemoveChams() end
 end)
-
-local hpBtn = CreateCoolToggle(espFrame, UDim2.new(0.05, 0, 0.28, 0), "Player HP", function()
-    state.hp = not state.hp
-end)
-
-local distBtn = CreateCoolToggle(espFrame, UDim2.new(0.05, 0, 0.41, 0), "Distance", function()
-    state.dist = not state.dist
-end)
+local hpBtn = CreateCoolToggle(espFrame, UDim2.new(0.05, 0, 0.30, 0), "Player HP", function() state.hp = not state.hp end)
+local distBtn = CreateCoolToggle(espFrame, UDim2.new(0.05, 0, 0.44, 0), "Distance", function() state.dist = not state.dist end)
 
 -- AIMBOT TAB
 local aimFrame = tabFrames["Aimbot"]
-
-local aimBtn = CreateCoolToggle(aimFrame, UDim2.new(0.05, 0, 0.02, 0), "Aimbot", function()
-    state.aimbot = not state.aimbot
-end)
-
-local fovBtn = CreateCoolToggle(aimFrame, UDim2.new(0.05, 0, 0.15, 0), "FOV Circle", function()
-    state.fov = not state.fov
-    fovCircle.Visible = state.fov
-end)
+local aimBtn = CreateCoolToggle(aimFrame, UDim2.new(0.05, 0, 0.02, 0), "Aimbot", function() state.aimbot = not state.aimbot end)
+local fovBtn = CreateCoolToggle(aimFrame, UDim2.new(0.05, 0, 0.16, 0), "FOV Circle", function() state.fov = not state.fov; fovCircle.Visible = state.fov end)
 
 local fovLabel = Instance.new("TextLabel")
 fovLabel.Parent = aimFrame
-fovLabel.Size = UDim2.new(0.9, 0, 0, 20)
-fovLabel.Position = UDim2.new(0.05, 0, 0.28, 0)
+fovLabel.Size = UDim2.new(0.9, 0, 0, 22)
+fovLabel.Position = UDim2.new(0.05, 0, 0.30, 0)
 fovLabel.Text = "FOV: 150"
 fovLabel.TextColor3 = Color3.fromRGB(200, 200, 230)
 fovLabel.BackgroundTransparency = 1
@@ -453,13 +457,14 @@ fovLabel.ZIndex = 5
 local fovBox = Instance.new("TextBox")
 fovBox.Parent = aimFrame
 fovBox.Size = UDim2.new(0.9, 0, 0, 28)
-fovBox.Position = UDim2.new(0.05, 0, 0.34, 0)
+fovBox.Position = UDim2.new(0.05, 0, 0.36, 0)
 fovBox.Text = "150"
-fovBox.BackgroundColor3 = Color3.fromRGB(25, 25, 55)
+fovBox.BackgroundColor3 = Color3.fromRGB(28, 28, 60)
 fovBox.TextColor3 = Color3.fromRGB(255, 255, 255)
 fovBox.Font = Enum.Font.Gotham
 fovBox.TextSize = 14
 fovBox.ZIndex = 5
+fovBox.BackgroundTransparency = 0.3
 
 local boxCorner = Instance.new("UICorner")
 boxCorner.Parent = fovBox
@@ -475,8 +480,8 @@ end)
 
 local partLabel = Instance.new("TextLabel")
 partLabel.Parent = aimFrame
-partLabel.Size = UDim2.new(0.9, 0, 0, 20)
-partLabel.Position = UDim2.new(0.05, 0, 0.46, 0)
+partLabel.Size = UDim2.new(0.9, 0, 0, 22)
+partLabel.Position = UDim2.new(0.05, 0, 0.48, 0)
 partLabel.Text = "Lock Part: Head"
 partLabel.TextColor3 = Color3.fromRGB(200, 200, 230)
 partLabel.BackgroundTransparency = 1
@@ -488,13 +493,14 @@ local lockPart = "Head"
 local partBtn = Instance.new("TextButton")
 partBtn.Parent = aimFrame
 partBtn.Size = UDim2.new(0.9, 0, 0, 28)
-partBtn.Position = UDim2.new(0.05, 0, 0.52, 0)
+partBtn.Position = UDim2.new(0.05, 0, 0.54, 0)
 partBtn.Text = "Toggle Part"
-partBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 55)
+partBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 60)
 partBtn.TextColor3 = Color3.fromRGB(210, 210, 240)
 partBtn.Font = Enum.Font.GothamSemibold
 partBtn.TextSize = 13
 partBtn.ZIndex = 5
+partBtn.BackgroundTransparency = 0.3
 
 local partCorner = Instance.new("UICorner")
 partCorner.Parent = partBtn
@@ -510,7 +516,6 @@ end)
 
 -- MISC TAB
 local miscFrame = tabFrames["Misc"]
-
 local fullBtn = CreateCoolToggle(miscFrame, UDim2.new(0.05, 0, 0.02, 0), "Fullbright", function()
     state.fullbright = not state.fullbright
     if state.fullbright then
@@ -526,21 +531,19 @@ local fullBtn = CreateCoolToggle(miscFrame, UDim2.new(0.05, 0, 0.02, 0), "Fullbr
     end
 end)
 
-local fogBtn = CreateCoolToggle(miscFrame, UDim2.new(0.05, 0, 0.15, 0), "No Fog", function()
+local fogBtn = CreateCoolToggle(miscFrame, UDim2.new(0.05, 0, 0.16, 0), "No Fog", function()
     state.nofog = not state.nofog
     ToggleNoFog(state.nofog)
 end)
 
--- ZOOM TOGGLE
-local zoomBtn = CreateCoolToggle(miscFrame, UDim2.new(0.05, 0, 0.28, 0), "Zoom", function()
+local zoomBtn = CreateCoolToggle(miscFrame, UDim2.new(0.05, 0, 0.30, 0), "Zoom", function()
     ToggleZoom()
 end)
 
--- Zoom FOV Label
 local zoomFOVLabel = Instance.new("TextLabel")
 zoomFOVLabel.Parent = miscFrame
-zoomFOVLabel.Size = UDim2.new(0.9, 0, 0, 20)
-zoomFOVLabel.Position = UDim2.new(0.05, 0, 0.42, 0)
+zoomFOVLabel.Size = UDim2.new(0.9, 0, 0, 22)
+zoomFOVLabel.Position = UDim2.new(0.05, 0, 0.44, 0)
 zoomFOVLabel.Text = "Zoom FOV: 30"
 zoomFOVLabel.TextColor3 = Color3.fromRGB(200, 200, 230)
 zoomFOVLabel.BackgroundTransparency = 1
@@ -548,17 +551,17 @@ zoomFOVLabel.Font = Enum.Font.Gotham
 zoomFOVLabel.TextSize = 13
 zoomFOVLabel.ZIndex = 5
 
--- Zoom FOV Slider
 local zoomFOVBox = Instance.new("TextBox")
 zoomFOVBox.Parent = miscFrame
 zoomFOVBox.Size = UDim2.new(0.9, 0, 0, 28)
-zoomFOVBox.Position = UDim2.new(0.05, 0, 0.48, 0)
+zoomFOVBox.Position = UDim2.new(0.05, 0, 0.50, 0)
 zoomFOVBox.Text = "30"
-zoomFOVBox.BackgroundColor3 = Color3.fromRGB(25, 25, 55)
+zoomFOVBox.BackgroundColor3 = Color3.fromRGB(28, 28, 60)
 zoomFOVBox.TextColor3 = Color3.fromRGB(255, 255, 255)
 zoomFOVBox.Font = Enum.Font.Gotham
 zoomFOVBox.TextSize = 14
 zoomFOVBox.ZIndex = 5
+zoomFOVBox.BackgroundTransparency = 0.3
 
 local zoomBoxCorner = Instance.new("UICorner")
 zoomBoxCorner.Parent = zoomFOVBox
@@ -572,11 +575,10 @@ zoomFOVBox.FocusLost:Connect(function()
     end
 end)
 
--- Zoom Bind Label
 local zoomBindLabel = Instance.new("TextLabel")
 zoomBindLabel.Parent = miscFrame
-zoomBindLabel.Size = UDim2.new(0.9, 0, 0, 20)
-zoomBindLabel.Position = UDim2.new(0.05, 0, 0.58, 0)
+zoomBindLabel.Size = UDim2.new(0.9, 0, 0, 22)
+zoomBindLabel.Position = UDim2.new(0.05, 0, 0.60, 0)
 zoomBindLabel.Text = "Zoom Key: Z"
 zoomBindLabel.TextColor3 = Color3.fromRGB(200, 200, 230)
 zoomBindLabel.BackgroundTransparency = 1
@@ -584,17 +586,17 @@ zoomBindLabel.Font = Enum.Font.Gotham
 zoomBindLabel.TextSize = 13
 zoomBindLabel.ZIndex = 5
 
--- Zoom Bind Change Button
 local zoomBindBtn = Instance.new("TextButton")
 zoomBindBtn.Parent = miscFrame
 zoomBindBtn.Size = UDim2.new(0.9, 0, 0, 28)
-zoomBindBtn.Position = UDim2.new(0.05, 0, 0.64, 0)
+zoomBindBtn.Position = UDim2.new(0.05, 0, 0.66, 0)
 zoomBindBtn.Text = "Change Zoom Key"
-zoomBindBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 55)
+zoomBindBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 60)
 zoomBindBtn.TextColor3 = Color3.fromRGB(210, 210, 240)
 zoomBindBtn.Font = Enum.Font.GothamSemibold
 zoomBindBtn.TextSize = 13
 zoomBindBtn.ZIndex = 5
+zoomBindBtn.BackgroundTransparency = 0.3
 
 local zoomBindCorner = Instance.new("UICorner")
 zoomBindCorner.Parent = zoomBindBtn
@@ -629,11 +631,12 @@ uiBtn.Parent = settingsFrame
 uiBtn.Size = UDim2.new(0.9, 0, 0, 28)
 uiBtn.Position = UDim2.new(0.05, 0, 0.08, 0)
 uiBtn.Text = "Change Key"
-uiBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 55)
+uiBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 60)
 uiBtn.TextColor3 = Color3.fromRGB(210, 210, 240)
 uiBtn.Font = Enum.Font.GothamSemibold
 uiBtn.TextSize = 13
 uiBtn.ZIndex = 5
+uiBtn.BackgroundTransparency = 0.3
 
 local uiCorner = Instance.new("UICorner")
 uiCorner.Parent = uiBtn
@@ -660,16 +663,26 @@ uiStatus.Font = Enum.Font.GothamBold
 uiStatus.TextSize = 15
 uiStatus.ZIndex = 5
 
--- CREDITS TAB
+-- === CREDITS TAB - BIGGER IMAGE ===
 local creditFrame = tabFrames["Credits"]
 
-for i = 1, 30 do
+-- NEBULA BACKGROUND
+local nebula = Instance.new("Frame")
+nebula.Parent = creditFrame
+nebula.Size = UDim2.new(1, 0, 1, 0)
+nebula.Position = UDim2.new(0, 0, 0, 0)
+nebula.BackgroundColor3 = Color3.fromRGB(5, 0, 20)
+nebula.BackgroundTransparency = 0.5
+nebula.ZIndex = 1
+
+-- TWINKLING STARS
+for i = 1, 50 do
     local star = Instance.new("Frame")
     star.Parent = creditFrame
-    star.Size = UDim2.new(0, math.random(2, 4), 0, math.random(2, 4))
-    star.Position = UDim2.new(math.random(2, 98)/100, 0, math.random(2, 95)/100, 0)
+    star.Size = UDim2.new(0, math.random(1, 4), 0, math.random(1, 4))
+    star.Position = UDim2.new(math.random(1, 99)/100, 0, math.random(1, 97)/100, 0)
     star.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    star.BackgroundTransparency = math.random(2, 6)/10
+    star.BackgroundTransparency = math.random(3, 7)/10
     star.ZIndex = 1
     
     local starCorner = Instance.new("UICorner")
@@ -678,43 +691,54 @@ for i = 1, 30 do
     
     task.spawn(function()
         while true do
-            local twinkleSpeed = math.random(1, 3)
-            TweenService:Create(star, TweenInfo.new(twinkleSpeed, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
+            local speed = math.random(1, 4)
+            TweenService:Create(star, TweenInfo.new(speed, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
                 BackgroundTransparency = 0.1,
-                Size = UDim2.new(0, math.random(3, 6), 0, math.random(3, 6))
+                Size = UDim2.new(0, math.random(3, 7), 0, math.random(3, 7))
             }):Play()
-            task.wait(twinkleSpeed)
-            TweenService:Create(star, TweenInfo.new(twinkleSpeed, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
-                BackgroundTransparency = 0.7,
+            task.wait(speed)
+            TweenService:Create(star, TweenInfo.new(speed, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
+                BackgroundTransparency = 0.8,
                 Size = UDim2.new(0, math.random(1, 3), 0, math.random(1, 3))
             }):Play()
-            task.wait(twinkleSpeed)
+            task.wait(speed)
         end
     end)
 end
 
+-- GLOWING IMAGE CONTAINER - BIGGER
 local imageContainer = Instance.new("Frame")
 imageContainer.Parent = creditFrame
-imageContainer.Size = UDim2.new(0.5, 0, 0.35, 0)
-imageContainer.Position = UDim2.new(0.25, 0, 0.02, 0)
+imageContainer.Size = UDim2.new(0.6, 0, 0.42, 0) -- BIGGER
+imageContainer.Position = UDim2.new(0.2, 0, 0.01, 0) -- Adjusted position
 imageContainer.BackgroundColor3 = Color3.fromRGB(0, 100, 200)
-imageContainer.BackgroundTransparency = 0.3
+imageContainer.BackgroundTransparency = 0.2
 imageContainer.ZIndex = 2
 
 local imgCorner = Instance.new("UICorner")
 imgCorner.Parent = imageContainer
-imgCorner.CornerRadius = UDim.new(0, 12)
+imgCorner.CornerRadius = UDim.new(0, 14)
+
+-- ROTATING BORDER
+local rotBorder = Instance.new("Frame")
+rotBorder.Parent = imageContainer
+rotBorder.Size = UDim2.new(1.05, 0, 1.05, 0)
+rotBorder.Position = UDim2.new(-0.025, 0, -0.025, 0)
+rotBorder.BackgroundTransparency = 1
+rotBorder.BorderSizePixel = 2
+rotBorder.BorderColor3 = Color3.fromRGB(0, 255, 255)
+rotBorder.ZIndex = 2
+
+local rotCorner = Instance.new("UICorner")
+rotCorner.Parent = rotBorder
+rotCorner.CornerRadius = UDim.new(0, 16)
 
 task.spawn(function()
     while true do
-        TweenService:Create(imageContainer, TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
-            BackgroundColor3 = Color3.fromRGB(0, 100, 200)
+        TweenService:Create(rotBorder, TweenInfo.new(4, Enum.EasingStyle.Linear), {
+            Rotation = 360
         }):Play()
-        task.wait(2)
-        TweenService:Create(imageContainer, TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
-            BackgroundColor3 = Color3.fromRGB(150, 50, 255)
-        }):Play()
-        task.wait(2)
+        task.wait(4)
     end
 end)
 
@@ -727,103 +751,214 @@ img.Image = "rbxassetid://18896755157"
 img.ScaleType = Enum.ScaleType.Fit
 img.ZIndex = 3
 
-local function createLine(y, color)
+-- PULSING GLOW
+task.spawn(function()
+    while true do
+        TweenService:Create(imageContainer, TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
+            BackgroundColor3 = Color3.fromRGB(0, 100, 255),
+            Size = UDim2.new(0.62, 0, 0.44, 0),
+            Position = UDim2.new(0.19, 0, 0, 0)
+        }):Play()
+        task.wait(2)
+        TweenService:Create(imageContainer, TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
+            BackgroundColor3 = Color3.fromRGB(150, 50, 255),
+            Size = UDim2.new(0.58, 0, 0.40, 0),
+            Position = UDim2.new(0.21, 0, 0.02, 0)
+        }):Play()
+        task.wait(2)
+    end
+end)
+
+-- DECORATIVE LINES - Adjusted positions for bigger image
+local function createGlowLine(y, color1, color2)
     local line = Instance.new("Frame")
     line.Parent = creditFrame
-    line.Size = UDim2.new(0.7, 0, 0, 2)
-    line.Position = UDim2.new(0.15, 0, y, 0)
-    line.BackgroundColor3 = color
-    line.BackgroundTransparency = 0.3
+    line.Size = UDim2.new(0.75, 0, 0, 2)
+    line.Position = UDim2.new(0.125, 0, y, 0)
+    line.BackgroundColor3 = color1
+    line.BackgroundTransparency = 0.2
     line.ZIndex = 3
+    
+    local grad = Instance.new("UIGradient")
+    grad.Parent = line
+    grad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, color1),
+        ColorSequenceKeypoint.new(0.5, color2),
+        ColorSequenceKeypoint.new(1, color1)
+    })
+    
     return line
 end
 
-createLine(0.40, Color3.fromRGB(0, 200, 255))
-createLine(0.55, Color3.fromRGB(150, 50, 255))
-createLine(0.70, Color3.fromRGB(0, 200, 255))
+createGlowLine(0.46, Color3.fromRGB(0, 200, 255), Color3.fromRGB(150, 50, 255))
+createGlowLine(0.62, Color3.fromRGB(150, 50, 255), Color3.fromRGB(255, 100, 200))
+createGlowLine(0.78, Color3.fromRGB(255, 100, 200), Color3.fromRGB(0, 200, 255))
 
+-- CREDIT NAME 1 - Moved down
 local c1 = Instance.new("TextLabel")
 c1.Parent = creditFrame
 c1.Size = UDim2.new(1, 0, 0, 40)
-c1.Position = UDim2.new(0, 0, 0.42, 0)
+c1.Position = UDim2.new(0, 0, 0.47, 0)
 c1.Text = "✦ Кальян33 ✦"
 c1.TextColor3 = Color3.fromRGB(255, 215, 0)
 c1.BackgroundTransparency = 1
 c1.Font = Enum.Font.GothamBold
-c1.TextSize = 32
-c1.ZIndex = 3
+c1.TextSize = 34
+c1.ZIndex = 4
 c1.TextStrokeTransparency = 0
 c1.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
 
+local c1Grad = Instance.new("UIGradient")
+c1Grad.Parent = c1
+c1Grad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 215, 0)),
+    ColorSequenceKeypoint.new(0.2, Color3.fromRGB(255, 180, 0)),
+    ColorSequenceKeypoint.new(0.4, Color3.fromRGB(255, 100, 50)),
+    ColorSequenceKeypoint.new(0.6, Color3.fromRGB(255, 50, 150)),
+    ColorSequenceKeypoint.new(0.8, Color3.fromRGB(200, 100, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 215, 0))
+})
+
+task.spawn(function()
+    while true do
+        TweenService:Create(c1, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
+            TextSize = 38,
+            TextTransparency = 0
+        }):Play()
+        task.wait(1.5)
+        TweenService:Create(c1, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
+            TextSize = 30,
+            TextTransparency = 0.1
+        }):Play()
+        task.wait(1.5)
+    end
+end)
+
+-- CREDIT NAME 2 - Moved down
 local c2 = Instance.new("TextLabel")
 c2.Parent = creditFrame
 c2.Size = UDim2.new(1, 0, 0, 40)
-c2.Position = UDim2.new(0, 0, 0.57, 0)
+c2.Position = UDim2.new(0, 0, 0.63, 0)
 c2.Text = "✦ Фикус Восстание ✦"
 c2.TextColor3 = Color3.fromRGB(100, 200, 255)
 c2.BackgroundTransparency = 1
 c2.Font = Enum.Font.GothamBold
-c2.TextSize = 32
-c2.ZIndex = 3
+c2.TextSize = 34
+c2.ZIndex = 4
 c2.TextStrokeTransparency = 0
 c2.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
 
+local c2Grad = Instance.new("UIGradient")
+c2Grad.Parent = c2
+c2Grad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 200, 255)),
+    ColorSequenceKeypoint.new(0.2, Color3.fromRGB(50, 100, 255)),
+    ColorSequenceKeypoint.new(0.4, Color3.fromRGB(150, 50, 255)),
+    ColorSequenceKeypoint.new(0.6, Color3.fromRGB(255, 50, 200)),
+    ColorSequenceKeypoint.new(0.8, Color3.fromRGB(255, 100, 100)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 200, 255))
+})
+
+task.spawn(function()
+    while true do
+        TweenService:Create(c2, TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
+            TextSize = 38,
+            TextTransparency = 0
+        }):Play()
+        task.wait(1.8)
+        TweenService:Create(c2, TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
+            TextSize = 30,
+            TextTransparency = 0.1
+        }):Play()
+        task.wait(1.8)
+    end
+end)
+
+-- SUBTITLE - Moved down
 local subtitle = Instance.new("TextLabel")
 subtitle.Parent = creditFrame
 subtitle.Size = UDim2.new(1, 0, 0, 25)
-subtitle.Position = UDim2.new(0, 0, 0.74, 0)
-subtitle.Text = "✦ Premium Cheat Suite ✦"
-subtitle.TextColor3 = Color3.fromRGB(180, 180, 220)
+subtitle.Position = UDim2.new(0, 0, 0.80, 0)
+subtitle.Text = "✦ The Ultimate Cheat Suite ✦"
+subtitle.TextColor3 = Color3.fromRGB(180, 180, 255)
 subtitle.BackgroundTransparency = 1
 subtitle.Font = Enum.Font.Gotham
 subtitle.TextSize = 16
-subtitle.ZIndex = 3
+subtitle.ZIndex = 4
 subtitle.TextStrokeTransparency = 0
 subtitle.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
 
--- Minimize Button
+-- FLOATING PARTICLES
+for i = 1, 15 do
+    local particle = Instance.new("Frame")
+    particle.Parent = creditFrame
+    particle.Size = UDim2.new(0, math.random(2, 5), 0, math.random(2, 5))
+    particle.Position = UDim2.new(math.random(1, 99)/100, 0, math.random(1, 97)/100, 0)
+    particle.BackgroundColor3 = Color3.fromRGB(math.random(100, 255), math.random(100, 255), 255)
+    particle.BackgroundTransparency = 0.4
+    particle.ZIndex = 1
+    
+    local pCorner = Instance.new("UICorner")
+    pCorner.Parent = particle
+    pCorner.CornerRadius = UDim.new(1, 0)
+    
+    task.spawn(function()
+        while true do
+            local targetX = math.random(1, 99)/100
+            local targetY = math.random(1, 97)/100
+            TweenService:Create(particle, TweenInfo.new(math.random(5, 10), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, true), {
+                Position = UDim2.new(targetX, 0, targetY, 0),
+                BackgroundTransparency = math.random(2, 7)/10,
+                Size = UDim2.new(0, math.random(2, 6), 0, math.random(2, 6))
+            }):Play()
+            task.wait(math.random(5, 10))
+        end
+    end)
+end
+
+-- MINIMIZE BUTTON
 local minBtn = Instance.new("TextButton")
 minBtn.Parent = frame
-minBtn.Size = UDim2.new(0, 30, 0, 30)
-minBtn.Position = UDim2.new(1, -38, 0, 10)
+minBtn.Size = UDim2.new(0, 32, 0, 32)
+minBtn.Position = UDim2.new(1, -40, 0, 10)
 minBtn.Text = "−"
 minBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-minBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 80)
+minBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 85)
 minBtn.Font = Enum.Font.GothamBold
-minBtn.TextSize = 20
+minBtn.TextSize = 22
 minBtn.ZIndex = 10
 minBtn.BackgroundTransparency = 0.3
 
 local minCorner = Instance.new("UICorner")
 minCorner.Parent = minBtn
-minCorner.CornerRadius = UDim.new(0, 6)
+minCorner.CornerRadius = UDim.new(0, 8)
 
 minBtn.MouseEnter:Connect(function()
     TweenService:Create(minBtn, TweenInfo.new(0.15, Enum.EasingStyle.Quad), {
-        BackgroundColor3 = Color3.fromRGB(60, 60, 110)
+        BackgroundColor3 = Color3.fromRGB(65, 65, 120)
     }):Play()
 end)
 
 minBtn.MouseLeave:Connect(function()
     TweenService:Create(minBtn, TweenInfo.new(0.15, Enum.EasingStyle.Quad), {
-        BackgroundColor3 = Color3.fromRGB(40, 40, 80)
+        BackgroundColor3 = Color3.fromRGB(45, 45, 85)
     }):Play()
 end)
 
 minBtn.MouseButton1Click:Connect(function()
     state.minimized = not state.minimized
     if state.minimized then
-        TweenService:Create(frame, TweenInfo.new(0.4, Enum.EasingStyle.Quad), {
-            Size = UDim2.new(0, 160, 0, 40),
-            Position = UDim2.new(0.5, -80, 0.5, -20)
+        TweenService:Create(frame, TweenInfo.new(0.5, Enum.EasingStyle.Quad), {
+            Size = UDim2.new(0, 160, 0, 42),
+            Position = UDim2.new(0.5, -80, 0.5, -21)
         }):Play()
         for _, v in pairs(tabFrames) do v.Visible = false end
         title.Text = "✦ VAMI ✦"
         minBtn.Text = "+"
     else
-        TweenService:Create(frame, TweenInfo.new(0.4, Enum.EasingStyle.Quad), {
-            Size = UDim2.new(0, 380, 0, 520),
-            Position = UDim2.new(0.5, -190, 0.5, -260)
+        TweenService:Create(frame, TweenInfo.new(0.5, Enum.EasingStyle.Quad), {
+            Size = UDim2.new(0, 400, 0, 540),
+            Position = UDim2.new(0.5, -200, 0.5, -270)
         }):Play()
         for _, v in pairs(tabFrames) do v.Visible = false end
         tabFrames[currentTab].Visible = true
@@ -832,32 +967,30 @@ minBtn.MouseButton1Click:Connect(function()
     end
 end)
 
--- ZOOM KEYBIND
+-- KEYBINDS
 UserInput.InputBegan:Connect(function(input, processed)
     if processed then return end
     
-    -- UI Toggle
     if input.KeyCode == uiToggleKey and input.UserInputType == Enum.UserInputType.Keyboard then
         state.uiVisible = not state.uiVisible
         if state.uiVisible then
-            TweenService:Create(frame, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
-                BackgroundTransparency = 0.1
+            TweenService:Create(frame, TweenInfo.new(0.4, Enum.EasingStyle.Quad), {
+                BackgroundTransparency = 0.15
             }):Play()
             frame.Visible = true
             uiStatus.Text = "UI Status: VISIBLE"
             uiStatus.TextColor3 = Color3.fromRGB(0, 255, 100)
         else
-            TweenService:Create(frame, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+            TweenService:Create(frame, TweenInfo.new(0.4, Enum.EasingStyle.Quad), {
                 BackgroundTransparency = 1
             }):Play()
-            task.wait(0.3)
+            task.wait(0.4)
             frame.Visible = false
             uiStatus.Text = "UI Status: HIDDEN"
             uiStatus.TextColor3 = Color3.fromRGB(255, 50, 50)
         end
     end
     
-    -- Zoom Toggle
     if input.KeyCode == zoomKey and input.UserInputType == Enum.UserInputType.Keyboard then
         ToggleZoom()
         if zoomBtn then
@@ -866,18 +999,14 @@ UserInput.InputBegan:Connect(function(input, processed)
     end
 end)
 
--- Distance color function
+-- DISTANCE COLOR
 local function GetDistanceColor(distance)
-    if distance > 1500 then
-        return Color3.fromRGB(0, 255, 0)
-    elseif distance >= 600 and distance <= 1500 then
-        return Color3.fromRGB(0, 150, 255)
-    else
-        return Color3.fromRGB(255, 0, 0)
-    end
+    if distance > 1500 then return Color3.fromRGB(0, 255, 0)
+    elseif distance >= 600 and distance <= 1500 then return Color3.fromRGB(0, 150, 255)
+    else return Color3.fromRGB(255, 0, 0) end
 end
 
--- MAIN LOOP - ESP + AIMBOT
+-- MAIN LOOP
 local espObjects = {}
 
 RunService.RenderStepped:Connect(function()
@@ -895,7 +1024,6 @@ RunService.RenderStepped:Connect(function()
             local pos, onScreen = Camera:WorldToViewportPoint(root.Position)
             
             if state.esp and onScreen then
-                -- Player Name
                 local name = Instance.new("TextLabel")
                 name.Parent = screenGui
                 name.Size = UDim2.new(0, 200, 0, 20)
@@ -909,7 +1037,6 @@ RunService.RenderStepped:Connect(function()
                 name.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
                 table.insert(espObjects, name)
                 
-                -- HP
                 if state.hp and humanoid then
                     local hp = Instance.new("TextLabel")
                     hp.Parent = screenGui
@@ -925,7 +1052,6 @@ RunService.RenderStepped:Connect(function()
                     table.insert(espObjects, hp)
                 end
                 
-                -- Distance
                 if state.dist and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
                     local dist = (root.Position - LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
                     local d = Instance.new("TextLabel")
@@ -964,9 +1090,6 @@ RunService.RenderStepped:Connect(function()
     end
 end)
 
-print("✦ VAMI ELITE WITH ZOOM LOADED ✦")
-print("Features: ESP, Chams, HP, Distance, Zoom")
-print("Zoom Key: Z (customizable)")
-print("Zoom FOV: 30 (customizable)")
-print("Press RightShift to toggle UI")
+print("✦ VAMI ELITE - BIGGER CREDITS IMAGE LOADED ✦")
+print("✦ Image is now 60% of the Credits tab ✦")
 print("✦ Кальян33 ; Фикус Восстание ✦")
