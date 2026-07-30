@@ -1,4 +1,4 @@
---[[ Vami Elite - BIGGER CREDITS IMAGE ]]
+--[[ Vami Elite - BIGGER CREDITS IMAGE + TEAM CHECK FIXED ]]
 -- Credits: Кальян33 ; Фикус Восстание
 
 local Players = game:GetService("Players")
@@ -23,13 +23,22 @@ local state = {
     nofog = false,
     zoom = false,
     uiVisible = true,
-    minimized = false
+    minimized = false,
+    teamcheck = false
 }
 
 local uiToggleKey = Enum.KeyCode.RightShift
 local zoomKey = Enum.KeyCode.Z
 local zoomFOV = 30
 local originalFOV = Camera.FieldOfView
+
+-- TEAM CHECK HELPER
+local function IsEnemy(plr)
+    if not state.teamcheck then return true end
+    if not LocalPlayer.Team then return true end
+    if not plr.Team then return true end
+    return LocalPlayer.Team ~= plr.Team
+end
 
 -- FOV Circle
 local fovCircle = Drawing.new("Circle")
@@ -116,12 +125,13 @@ local function ToggleNoFog(s)
     end
 end
 
--- CHAMS
+-- CHAMS WITH TEAM CHECK
 local chamsTag = "VamiChams"
 local chamsCons = {}
 
 local function ApplyChams(plr)
     if plr == LocalPlayer then return end
+    if not IsEnemy(plr) then return end  -- FIX: Skip teammates when teamcheck is on
     if not plr.Character then return end
     local old = plr.Character:FindFirstChild(chamsTag)
     if old then old:Destroy() end
@@ -139,7 +149,9 @@ end
 local function ApplyChamsToAll()
     if not state.chams then return end
     for _, v in pairs(Players:GetPlayers()) do
-        if v ~= LocalPlayer then ApplyChams(v) end
+        if v ~= LocalPlayer and IsEnemy(v) then  -- FIX: Only apply to enemies
+            ApplyChams(v)
+        end
     end
 end
 
@@ -168,10 +180,13 @@ local function StartChamsRefresh()
     end
 end
 
+-- FIX: PlayerAdded now respects team check
 Players.PlayerAdded:Connect(function(plr)
     chamsCons[plr] = plr.CharacterAdded:Connect(function()
         task.wait(0.1)
-        if state.chams then ApplyChams(plr) end
+        if state.chams and IsEnemy(plr) then  -- FIX: Only apply to enemies
+            ApplyChams(plr)
+        end
     end)
 end)
 
@@ -180,6 +195,24 @@ Players.PlayerRemoving:Connect(function(plr)
         local h = plr.Character:FindFirstChild(chamsTag)
         if h then h:Destroy() end
     end
+end)
+
+-- FIX: Also handle team changes - remove chams if player becomes teammate
+Players.PlayerAdded:Connect(function(plr)
+    plr:GetPropertyChangedSignal("Team"):Connect(function()
+        if state.chams and plr.Character then
+            local h = plr.Character:FindFirstChild(chamsTag)
+            if h then
+                if not IsEnemy(plr) then
+                    h:Destroy()
+                end
+            else
+                if IsEnemy(plr) then
+                    ApplyChams(plr)
+                end
+            end
+        end
+    end)
 end)
 
 -- CREATE ULTRA COOL GUI
@@ -432,11 +465,28 @@ local espFrame = tabFrames["ESP"]
 local espBtn = CreateCoolToggle(espFrame, UDim2.new(0.05, 0, 0.02, 0), "ESP", function() state.esp = not state.esp end)
 local chamsBtn = CreateCoolToggle(espFrame, UDim2.new(0.05, 0, 0.16, 0), "Chams", function()
     state.chams = not state.chams
-    if state.chams then ApplyChamsToAll(); StartChamsRefresh()
-    else if chamsRefreshConnection then task.cancel(chamsRefreshConnection); chamsRefreshConnection = nil end; RemoveChams() end
+    if state.chams then 
+        ApplyChamsToAll() 
+        StartChamsRefresh()
+    else 
+        if chamsRefreshConnection then 
+            task.cancel(chamsRefreshConnection) 
+            chamsRefreshConnection = nil 
+        end 
+        RemoveChams() 
+    end
 end)
 local hpBtn = CreateCoolToggle(espFrame, UDim2.new(0.05, 0, 0.30, 0), "Player HP", function() state.hp = not state.hp end)
 local distBtn = CreateCoolToggle(espFrame, UDim2.new(0.05, 0, 0.44, 0), "Distance", function() state.dist = not state.dist end)
+local teamBtn = CreateCoolToggle(espFrame, UDim2.new(0.05, 0, 0.58, 0), "Team Check", function() 
+    state.teamcheck = not state.teamcheck
+    -- Refresh chams when toggling team check
+    if state.chams then
+        RemoveChams()
+        task.wait(0.1)
+        ApplyChamsToAll()
+    end
+end)
 
 -- AIMBOT TAB
 local aimFrame = tabFrames["Aimbot"]
@@ -709,8 +759,8 @@ end
 -- GLOWING IMAGE CONTAINER - BIGGER
 local imageContainer = Instance.new("Frame")
 imageContainer.Parent = creditFrame
-imageContainer.Size = UDim2.new(0.6, 0, 0.42, 0) -- BIGGER
-imageContainer.Position = UDim2.new(0.2, 0, 0.01, 0) -- Adjusted position
+imageContainer.Size = UDim2.new(0.6, 0, 0.42, 0)
+imageContainer.Position = UDim2.new(0.2, 0, 0.01, 0)
 imageContainer.BackgroundColor3 = Color3.fromRGB(0, 100, 200)
 imageContainer.BackgroundTransparency = 0.2
 imageContainer.ZIndex = 2
@@ -769,7 +819,7 @@ task.spawn(function()
     end
 end)
 
--- DECORATIVE LINES - Adjusted positions for bigger image
+-- DECORATIVE LINES
 local function createGlowLine(y, color1, color2)
     local line = Instance.new("Frame")
     line.Parent = creditFrame
@@ -794,7 +844,7 @@ createGlowLine(0.46, Color3.fromRGB(0, 200, 255), Color3.fromRGB(150, 50, 255))
 createGlowLine(0.62, Color3.fromRGB(150, 50, 255), Color3.fromRGB(255, 100, 200))
 createGlowLine(0.78, Color3.fromRGB(255, 100, 200), Color3.fromRGB(0, 200, 255))
 
--- CREDIT NAME 1 - Moved down
+-- CREDIT NAME 1
 local c1 = Instance.new("TextLabel")
 c1.Parent = creditFrame
 c1.Size = UDim2.new(1, 0, 0, 40)
@@ -834,7 +884,7 @@ task.spawn(function()
     end
 end)
 
--- CREDIT NAME 2 - Moved down
+-- CREDIT NAME 2
 local c2 = Instance.new("TextLabel")
 c2.Parent = creditFrame
 c2.Size = UDim2.new(1, 0, 0, 40)
@@ -874,7 +924,7 @@ task.spawn(function()
     end
 end)
 
--- SUBTITLE - Moved down
+-- SUBTITLE
 local subtitle = Instance.new("TextLabel")
 subtitle.Parent = creditFrame
 subtitle.Size = UDim2.new(1, 0, 0, 25)
@@ -1006,7 +1056,7 @@ local function GetDistanceColor(distance)
     else return Color3.fromRGB(255, 0, 0) end
 end
 
--- MAIN LOOP
+-- MAIN LOOP WITH TEAM CHECK
 local espObjects = {}
 
 RunService.RenderStepped:Connect(function()
@@ -1018,7 +1068,7 @@ RunService.RenderStepped:Connect(function()
     local centerScreen = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
     
     for _, plr in pairs(Players:GetPlayers()) do
-        if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+        if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") and IsEnemy(plr) then
             local root = plr.Character.HumanoidRootPart
             local humanoid = plr.Character:FindFirstChild("Humanoid")
             local pos, onScreen = Camera:WorldToViewportPoint(root.Position)
@@ -1090,6 +1140,6 @@ RunService.RenderStepped:Connect(function()
     end
 end)
 
-print("✦ VAMI ELITE - BIGGER CREDITS IMAGE LOADED ✦")
-print("✦ Image is now 60% of the Credits tab ✦")
+print("✦ VAMI ELITE - TEAM CHECK FIXED ✦")
+print("✦ Chams now only show on enemies when Team Check is enabled ✦")
 print("✦ Кальян33 ; Фикус Восстание ✦")
